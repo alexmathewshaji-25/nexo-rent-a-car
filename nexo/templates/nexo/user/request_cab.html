@@ -1,0 +1,68 @@
+{% extends "nexo/base.html" %}
+
+{% block content %}
+
+<div class="request-box">
+    <h2>Request Car</h2>
+
+    <div class="car-summary">
+        <strong>{{ cab.cab_name }}</strong><br>
+        Car: {{ cab.cab_number }}<br>
+        Model: {{ cab.driver_name }}<br>
+        Price per Day: ₹{{ cab.price_per_km }}
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <label>Pickup Date</label>
+        <input type="date" name="pickup_date" required>
+
+        <label>Return Date</label>
+        <input type="date" name="return_date" required>
+
+        <p id="days" class="calc-info"></p>
+        <p id="amount" class="calc-info"></p>
+
+        <button type="submit" class="btn-primary">
+            Send Rental Request
+        </button>
+    </form>
+
+    <p class="note">
+        Your request will be reviewed by admin before confirmation.
+    </p>
+</div>
+
+<script>
+const pickup = document.querySelector('input[name="pickup_date"]');
+const ret = document.querySelector('input[name="return_date"]');
+
+const daysEl = document.getElementById('days');
+const amountEl = document.getElementById('amount');
+
+const pricePerDay = {{ cab.price_per_km }};
+
+function calculateRental() {
+    if (pickup.value && ret.value) {
+        const start = new Date(pickup.value);
+        const end = new Date(ret.value);
+
+        if (end >= start) {
+            const diffTime = end - start;
+            const days = (diffTime / (1000 * 60 * 60 * 24)) + 1;
+
+            daysEl.innerText = `Total Days: ${days}`;
+            amountEl.innerText = `Estimated Amount: ₹${days * pricePerDay}`;
+        } else {
+            daysEl.innerText = '';
+            amountEl.innerText = '';
+        }
+    }
+}
+
+pickup.addEventListener('change', calculateRental);
+ret.addEventListener('change', calculateRental);
+</script>
+
+{% endblock %}

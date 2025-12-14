@@ -1,0 +1,73 @@
+{% extends "nexo/base.html" %}
+
+{% block content %}
+<h2>Available Cars</h2>
+
+{% if user.is_staff %}
+    <a class="btn btn-add" href="/cabs/add/">Add New Cab</a>
+{% endif %}
+
+<table>
+    <tr>
+        <th>Car</th>
+        <th>Register No</th>
+        <th>Model</th>
+        <th>Price / Day</th>
+        <th>Image</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for cab in cabs %}
+
+    <tr>
+        <td>{{ cab.cab_name }}</td>
+        <td>{{ cab.cab_number }}</td>
+        <td>{{ cab.driver_name }}</td>
+        <td>{{ cab.price_per_km }}</td>
+        <td>
+            {% if cab.image %}
+            <img src="{{ cab.image.url }}" width="80">
+            {% else %}
+            No image
+            {% endif %}
+        </td>
+        <td>
+            {% if user.is_staff %}
+                <a class="btn btn-edit" href="/cabs/edit/{{ cab.id }}/">Edit</a>
+                <a class="btn btn-delete" href="/cabs/delete/{{ cab.id }}/"
+                onclick="return confirm('Delete this cab?');">Delete</a>
+            {% elif user.is_authenticated %}
+                {% if cab.id in requested_cabs %}
+                    <span class="status-badge pending">Requested</span>
+                {% else %}
+                    <a class="btn btn-request" href="/cabs/request/{{ cab.id }}/">
+                        Request Rental
+                    </a>
+                {% endif %}
+            {% else %}
+                <a href="{% url 'login' %}">Login to request</a>
+            {% endif %}
+        </td>
+
+    </tr>
+    {% endfor %}
+</table>
+
+<br>
+
+<div class="pagination">
+    {% if cabs.has_previous %}
+        <a class="btn btn-page" href="?page={{ cabs.previous_page_number }}">Previous</a>
+    {% endif %}
+
+    <span class="page-info">
+        Page {{ cabs.number }} of {{ cabs.paginator.num_pages }}
+    </span>
+
+    {% if cabs.has_next %}
+        <a class="btn btn-page" href="?page={{ cabs.next_page_number }}">Next</a>
+    {% endif %}
+</div>
+
+
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'nexo/base.html' %}
+
+{% block content %}
+<h2>Upload File</h2>
+
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="file" name="file" required>
+    <button type="submit">Upload</button>
+</form>
+
+{% if file %}
+    <p><strong>Uploaded File:</strong> {{ file.name }}</p>
+{% endif %}
+
+{% endblock %}

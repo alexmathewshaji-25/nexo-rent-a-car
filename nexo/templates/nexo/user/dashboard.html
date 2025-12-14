@@ -1,0 +1,43 @@
+{% extends "nexo/base.html" %}
+
+{% block content %}
+<h2>My Rental Requests</h2>
+
+{% if requests %}
+<table>
+    <tr>
+        <th>Car</th>
+        <th>Model</th>
+        <th>Rental Period</th>
+        <th>Days</th>
+        <th>Total Amount</th>
+        <th>Status</th>
+    </tr>
+
+    {% for req in requests %}
+    <tr>
+        <td>{{ req.cab.cab_name }}</td>
+        <td>{{ req.cab.driver_name }}</td>
+        <td>
+            {{ req.pickup_date|date:"M d, Y" }} →
+            {{ req.return_date|date:"M d, Y" }}
+        </td>
+        <td>{{ req.total_days }} days</td>
+        <td>₹{{ req.total_amount }}</td>
+        <td>
+            {% if req.status == "pending" %}
+                <span class="status pending">Pending</span>
+            {% elif req.status == "approved" %}
+                <span class="status approved">Approved</span>
+            {% else %}
+                <span class="status rejected">Rejected</span>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>No rental requests yet.</p>
+{% endif %}
+
+{% endblock %}

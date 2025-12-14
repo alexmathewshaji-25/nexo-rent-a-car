@@ -1,0 +1,47 @@
+{% extends "nexo/base.html" %}
+
+{% block content %}
+<h2>Admin Dashboard – Booking Requests</h2>
+
+<table>
+    <tr>
+        <th>User</th>
+        <th>Car</th>
+        <th>Registration No</th>
+        <th>Dates</th>
+        <th>Days</th>
+        <th>Total Amount</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for req in requests %}
+    <tr>
+        <td>{{ req.user.username }}</td>
+        <td>{{ req.cab.cab_name }}</td>
+        <td>{{ req.cab.cab_number }}</td>
+        <td>
+            {{ req.pickup_date }} → {{ req.return_date }}
+        </td>
+        <td>
+            {{ req.total_days }} days
+        </td>
+        <td>
+            ₹{{ req.total_amount }}
+        </td>
+        <td>
+            {% if req.status == "pending" %}
+                <a class="btn btn-approve"
+                href="/manage/requests/approve/{{ req.id }}/">Approve</a>
+                <a class="btn btn-reject"
+                href="/manage/requests/reject/{{ req.id }}/">Reject</a>
+            {% else %}
+                <span class="status-badge {{ req.status }}">
+                    {{ req.status|title }}
+                </span>
+            {% endif %}
+        </td>
+
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}
