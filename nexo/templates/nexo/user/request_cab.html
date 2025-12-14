@@ -9,7 +9,7 @@
         <strong>{{ cab.cab_name }}</strong><br>
         Car: {{ cab.cab_number }}<br>
         Model: {{ cab.driver_name }}<br>
-        Price per Day: ₹{{ cab.price_per_km }}
+        Price per Day: ₹{{ cab.price_per_day }}
     </div>
 
     <form method="post">
@@ -41,7 +41,7 @@ const ret = document.querySelector('input[name="return_date"]');
 const daysEl = document.getElementById('days');
 const amountEl = document.getElementById('amount');
 
-const pricePerDay = {{ cab.price_per_km }};
+const pricePerDay = {{ cab.price_per_day }};
 
 function calculateRental() {
     if (pickup.value && ret.value) {
