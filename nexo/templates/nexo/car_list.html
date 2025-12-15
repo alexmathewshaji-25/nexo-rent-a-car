@@ -1,0 +1,84 @@
+{% extends "nexo/base.html" %}
+
+{% block content %}
+<h2>Available Cars</h2>
+
+{% if user.is_staff %}
+    <a class="btn btn-add" href="{% url 'car_add' %}">
+        Add New Car
+    </a>
+{% endif %}
+
+<table>
+    <tr>
+        <th>Car Name</th>
+        <th>Registration No</th>
+        <th>Price / Day</th>
+        <th>Image</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for car in cars %}
+    <tr>
+        <td>{{ car.name }}</td>
+        <td>{{ car.registration_number }}</td>
+        <td>₹{{ car.price_per_day }}</td>
+        <td>
+            {% if car.image %}
+                <img src="{{ car.image.url }}" width="80">
+            {% else %}
+                No image
+            {% endif %}
+        </td>
+
+        <td>
+            {% if user.is_staff %}
+                <a class="btn btn-edit"
+                   href="{% url 'car_edit' car.id %}">
+                    Edit
+                </a>
+
+                <a class="btn btn-delete"
+                   href="{% url 'car_delete' car.id %}"
+                   onclick="return confirm('Delete this car?');">
+                    Delete
+                </a>
+
+            {% elif user.is_authenticated %}
+                <a class="btn btn-request"
+                   href="{% url 'request_car' car.id %}">
+                    Request Rental
+                </a>
+            {% else %}
+                <a href="{% url 'login' %}">
+                    Login to request
+                </a>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+<br>
+
+<div class="pagination">
+    {% if cars.has_previous %}
+        <a class="btn btn-page"
+           href="?page={{ cars.previous_page_number }}">
+            Previous
+        </a>
+    {% endif %}
+
+    <span class="page-info">
+        Page {{ cars.number }} of {{ cars.paginator.num_pages }}
+    </span>
+
+    {% if cars.has_next %}
+        <a class="btn btn-page"
+           href="?page={{ cars.next_page_number }}">
+            Next
+        </a>
+    {% endif %}
+</div>
+
+{% endblock %}

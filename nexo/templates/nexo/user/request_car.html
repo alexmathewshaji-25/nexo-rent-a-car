@@ -1,0 +1,56 @@
+{% extends "nexo/base.html" %}
+
+{% block content %}
+
+<div class="request-box">
+    <h2>Request Car</h2>
+
+    <div class="car-summary">
+        <strong>{{ car.name }}</strong><br>
+        Registration: {{ car.registration_number }}<br>
+        Car Model: {{ car.name }}<br>
+        Price per Day: ₹{{ car.price_per_day }}
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <label>Pickup Date</label>
+        <input type="date" name="pickup_date" required>
+
+        <label>Return Date</label>
+        <input type="date" name="return_date" required>
+
+        <p id="days"></p>
+        <p id="amount"></p>
+
+        <button type="submit">Send Rental Request</button>
+    </form>
+</div>
+
+<script>
+const pickup = document.querySelector('[name="pickup_date"]');
+const ret = document.querySelector('[name="return_date"]');
+
+const daysEl = document.getElementById('days');
+const amountEl = document.getElementById('amount');
+
+const pricePerDay = {{ cab.price_per_day }};
+
+function calc() {
+    if (pickup.value && ret.value) {
+        const s = new Date(pickup.value);
+        const e = new Date(ret.value);
+        if (e >= s) {
+            const days = ((e - s) / (1000*60*60*24)) + 1;
+            daysEl.innerText = "Days: " + days;
+            amountEl.innerText = "Amount: ₹" + (days * pricePerDay);
+        }
+    }
+}
+
+pickup.addEventListener("change", calc);
+ret.addEventListener("change", calc);
+</script>
+
+{% endblock %}

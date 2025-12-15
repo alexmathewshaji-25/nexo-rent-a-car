@@ -1,12 +1,12 @@
 {% extends "nexo/base.html" %}
 
 {% block content %}
-<h2>Admin Dashboard – Booking Requests</h2>
+<h2>Admin Dashboard – Rental Requests</h2>
 
 <table>
     <tr>
         <th>User</th>
-        <th>Car</th>
+        <th>Car Name</th>
         <th>Registration No</th>
         <th>Dates</th>
         <th>Days</th>
@@ -17,31 +17,40 @@
     {% for req in requests %}
     <tr>
         <td>{{ req.user.username }}</td>
-        <td>{{ req.cab.cab_name }}</td>
-        <td>{{ req.cab.cab_number }}</td>
-        <td>
-            {{ req.pickup_date }} → {{ req.return_date }}
-        </td>
-        <td>
-            {{ req.total_days }} days
-        </td>
-        <td>
-            ₹{{ req.total_amount }}
-        </td>
+        <td>{{ req.car.name }}</td>
+        <td>{{ req.car.registration_number }}</td>
+        <td>{{ req.pickup_date }} → {{ req.return_date }}</td>
+        <td>{{ req.total_days }}</td>
+        <td>₹{{ req.total_amount }}</td>
         <td>
             {% if req.status == "pending" %}
                 <a class="btn btn-approve"
-                href="/manage/requests/approve/{{ req.id }}/">Approve</a>
+                   href="{% url 'approve_request' req.id %}">
+                   Approve
+                </a>
+
                 <a class="btn btn-reject"
-                href="/manage/requests/reject/{{ req.id }}/">Reject</a>
+                   href="{% url 'reject_request' req.id %}">
+                   Reject
+                </a>
+
+            {% elif req.status == "approved" %}
+                <form method="post"
+                    action="{% url 'mark_returned' req.id %}"
+                    style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-return">
+                        Mark Returned
+                    </button>
+                </form>
             {% else %}
                 <span class="status-badge {{ req.status }}">
                     {{ req.status|title }}
                 </span>
             {% endif %}
         </td>
-
     </tr>
     {% endfor %}
 </table>
+
 {% endblock %}

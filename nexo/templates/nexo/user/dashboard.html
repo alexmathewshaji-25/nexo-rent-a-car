@@ -6,8 +6,8 @@
 {% if requests %}
 <table>
     <tr>
-        <th>Car</th>
-        <th>Model</th>
+        <th>Car Name</th>
+        <th>Registration No</th>
         <th>Rental Period</th>
         <th>Days</th>
         <th>Total Amount</th>
@@ -16,22 +16,17 @@
 
     {% for req in requests %}
     <tr>
-        <td>{{ req.cab.cab_name }}</td>
-        <td>{{ req.cab.driver_name }}</td>
+        <td>{{ req.car.name }}</td>
+        <td>{{ req.car.registration_number }}</td>
         <td>
-            {{ req.pickup_date|date:"M d, Y" }} →
-            {{ req.return_date|date:"M d, Y" }}
+            {{ req.pickup_date }} → {{ req.return_date }}
         </td>
-        <td>{{ req.total_days }} days</td>
+        <td>{{ req.total_days }}</td>
         <td>₹{{ req.total_amount }}</td>
         <td>
-            {% if req.status == "pending" %}
-                <span class="status pending">Pending</span>
-            {% elif req.status == "approved" %}
-                <span class="status approved">Approved</span>
-            {% else %}
-                <span class="status rejected">Rejected</span>
-            {% endif %}
+            <span class="status-badge {{ req.status }}">
+                {{ req.status|title }}
+            </span>
         </td>
     </tr>
     {% endfor %}

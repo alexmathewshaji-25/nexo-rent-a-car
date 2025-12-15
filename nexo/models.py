@@ -1,16 +1,17 @@
 from django.db import models
 from django.contrib.auth.models import User
-from django.conf import settings
 
-class Cab(models.Model):
-    cab_name = models.CharField(max_length=100)
-    cab_number = models.CharField(max_length=20)
-    driver_name = models.CharField(max_length=100)
-    price_per_km = models.FloatField()
-    image = models.ImageField(upload_to="cabs/", null=True, blank=True)
+class Car(models.Model):
+    name = models.CharField(max_length=100)          # Car model name
+    registration_number = models.CharField(max_length=20, unique=True)
+    price_per_day = models.FloatField()
+    image = models.ImageField(upload_to="cars/", null=True, blank=True)
 
     def __str__(self):
-        return self.cab_name
+        return f"{self.name} ({self.registration_number})"
+
+    class Meta:
+        db_table = "nexo_car"
 
 
 class Contact(models.Model):
@@ -22,27 +23,33 @@ class Contact(models.Model):
         return self.name
 
 
-class BookingRequest(models.Model):
+class RentalRequest(models.Model):
+    STATUS_CHOICES = [
+        ("pending", "Pending"),
+        ("approved", "Approved"),
+        ("rejected", "Rejected"),
+        ("returned", "Returned"),
+    ]
+
     user = models.ForeignKey(User, on_delete=models.CASCADE)
-    cab = models.ForeignKey("Cab", on_delete=models.CASCADE)
+    car = models.ForeignKey(Car, on_delete=models.CASCADE)
 
     pickup_date = models.DateField()
     return_date = models.DateField()
 
-    total_days = models.IntegerField(default=1)
-    total_amount = models.FloatField(default=0)
+    total_days = models.IntegerField()
+    total_amount = models.FloatField()
 
     status = models.CharField(
         max_length=20,
-        choices=[
-            ("pending", "Pending"),
-            ("approved", "Approved"),
-            ("rejected", "Rejected"),
-        ],
+        choices=STATUS_CHOICES,
         default="pending"
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        db_table = "nexo_rental_request"
+
     def __str__(self):
-        return f"{self.user} → {self.cab} ({self.status})"
+        return f"{self.user.username} → {self.car.name} ({self.status})"
